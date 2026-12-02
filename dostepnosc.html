@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUESADA - Kalendarz dostępności</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #111214;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  padding: 25px 0;
+}
+
+h1 {
+  color: #d9b677;
+  letter-spacing: 6px;
+}
+
+h2 {
+  color: #d9b677;
+  font-size: 19px;
+  text-align: center;
+}
+
+.logo {
+  width: 85px;
+  border-radius: 18px;
+}
+
+.panel {
+  background: #1c1d20;
+  border: 1px solid #695536;
+  border-radius: 16px;
+  padding: 15px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+button {
+  background: #d9b677;
+  color: #111214;
+  border: none;
+  border-radius: 9px;
+  padding: 12px 17px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-top: 20px;
+}
+
+.weekday {
+  text-align: center;
+  color: #d9b677;
+  font-size: 12px;
+  padding: 8px 0;
+}
+
+.day {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 43px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.free { background: #245c3d; }
+.pending { background: #e4b83e; color: #151515; }
+.confirmed { background: #8d3038; }
+.past { background: #303136; color: #888; }
+
+.legend {
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+  margin-top: 25px;
+}
+
+.dot {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.info {
+  text-align: center;
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 25px 0;
+}
+
+.back {
+  display: block;
+  padding: 15px;
+  border: 1px solid #695536;
+  border-radius: 10px;
+  text-align: center;
+  text-decoration: none;
+  color: #d9b677;
+}
+
+#message {
+  text-align: center;
+  color: #d9b677;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+  <img class="logo" src="icon-192.png" alt="QUESADA">
+  <h1>QUESADA</h1>
+  <p style="color:#d9b677;letter-spacing:3px">
+    WEDDING MANAGER
+  </p>
+  <h2>Kalendarz dostępności</h2>
+</header>
+
+<div class="panel">
+
+  <div class="toolbar">
+    <button id="prev" aria-label="Poprzedni miesiąc">‹</button>
+    <h2 id="month"></h2>
+    <button id="next" aria-label="Następny miesiąc">›</button>
+  </div>
+
+  <p id="message" role="status"></p>
+  <div id="calendar" class="calendar"></div>
+
+  <div class="legend">
+    <div><span class="dot free"></span>Termin wolny</div>
+    <div><span class="dot pending"></span>Rezerwacja wstępna</div>
+    <div><span class="dot confirmed"></span>Termin zajęty</div>
+    <div><span class="dot past"></span>Termin miniony</div>
+  </div>
+
+</div>
+
+<p class="info">
+  Kalendarz służy wyłącznie do sprawdzania dostępności.
+  Nie można dokonywać tutaj rezerwacji.
+</p>
+
+<a class="back" href="index.html">
+  ← Powrót do strony głównej
+</a>
+
+</main>
+
+<script type="module">
+
+import { createClient } from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2";
+
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const calendar = document.getElementById("calendar");
+const month = document.getElementById("month");
+const message = document.getElementById("message");
+
+const now = new Date();
+const current = new Date(now.getFullYear(), now.getMonth(), 1);
+let view = new Date(current);
+let requestNumber = 0;
+
+function dateKey(d) {
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0")
+  ].join("-");
+}
+
+async function render() {
+
+  const request = ++requestNumber;
+  const year = view.getFullYear();
+  const m = view.getMonth();
+
+  month.textContent = view.toLocaleDateString("pl-PL", {
+    month: "long",
+    year: "numeric"
+  });
+
+  document.getElementById("prev").disabled =
+    view <= current;
+
+  calendar.innerHTML = "";
+  message.textContent = "Wczytywanie dostępności...";
+
+  const start = new Date(year, m, 1);
+  const end = new Date(year, m + 1, 1);
+
+  const { data, error } = await db.rpc(
+    "quesada_availability",
+    {
+      p_start: dateKey(start),
+      p_end: dateKey(end)
+    }
+  );
+
+  if (request !== requestNumber) return;
+
+  if (error) {
+    message.textContent =
+      "Nie udało się pobrać dostępności. Spróbuj ponownie.";
+    return;
+  }
+
+  message.textContent = "";
+
+  const statuses = new Map(
+    (data || []).map(r => [r.event_date, r.status])
+  );
+
+  const weekdays = ["Pn","Wt","Śr","Cz","Pt","So","Nd"];
+
+  weekdays.forEach(name => {
+    const cell = document.createElement("div");
+    cell.className = "weekday";
+    cell.textContent = name;
+    calendar.appendChild(cell);
+  });
+
+  const offset = (start.getDay() + 6) % 7;
+
+  for (let i = 0; i < offset; i++) {
+    calendar.appendChild(document.createElement("div"));
+  }
+
+  const days = new Date(year, m + 1, 0).getDate();
+  const today = dateKey(new Date());
+
+  for (let day = 1; day <= days; day++) {
+
+    const key = dateKey(new Date(year, m, day));
+    const status = statuses.get(key);
+
+    const cell = document.createElement("div");
+    cell.textContent = day;
+
+    let state = "free";
+    let label = "Termin wolny";
+
+    if (key < today) {
+      state = "past";
+      label = "Termin miniony";
+    } else if (status === "confirmed") {
+      state = "confirmed";
+      label = "Termin zajęty";
+    } else if (status === "pending") {
+      state = "pending";
+      label = "Rezerwacja wstępna";
+    }
+
+    cell.className = "day " + state;
+    cell.title = label;
+    cell.setAttribute("aria-label", key + ": " + label);
+
+    calendar.appendChild(cell);
+  }
+}
+
+document.getElementById("prev").onclick = () => {
+  if (view <= current) return;
+  view = new Date(view.getFullYear(), view.getMonth() - 1, 1);
+  render();
+};
+
+document.getElementById("next").onclick = () => {
+  view = new Date(view.getFullYear(), view.getMonth() + 1, 1);
+  render();
+};
+
+render();
+
+</script>
+</body>
+</html>
