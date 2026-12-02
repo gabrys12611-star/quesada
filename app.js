@@ -297,3 +297,51 @@ load = async function () {
 };
 
 if (user) await loadRequests();
+// QUESADA - Powiadomienia PUSH
+
+const pushButton = document.createElement("button");
+pushButton.textContent = "🔔 Włącz powiadomienia";
+pushButton.type = "button";
+pushButton.disabled = true;
+
+document.querySelector("#app nav").append(pushButton);
+
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+window.OneSignalDeferred.push(async function (OneSignal) {
+    try {
+        await OneSignal.init({
+            appId: "86cfc8e0-a453-4c32-a2b8-675f9158c550",
+            serviceWorkerPath: "/quesada/push/OneSignalSDKWorker.js",
+            serviceWorkerParam: {
+                scope: "/quesada/push/"
+            },
+            notifyButton: {
+                enable: false
+            },
+            autoResubscribe: false
+        });
+
+        pushButton.disabled = false;
+
+        pushButton.onclick = async function () {
+            if (!user) return;
+
+            try {
+                await OneSignal.Notifications.requestPermission();
+
+                if (OneSignal.Notifications.permission) {
+                    await OneSignal.User.PushSubscription.optIn();
+                    alert("Zgoda udzielona. Sprawdzimy rejestrację urządzenia.");
+                } else {
+                    alert("Brak zgody na powiadomienia.");
+                }
+            } catch (error) {
+                alert(error.message);
+            }
+        };
+    } catch (error) {
+        console.error("OneSignal:", error);
+        pushButton.textContent = "Powiadomienia niedostępne";
+    }
+});
