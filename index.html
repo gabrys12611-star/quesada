@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111214">
+<title>QUESADA Wedding Manager</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Georgia, serif;
+  background: radial-gradient(
+    ellipse at top, #30271c, #111214 65%
+  );
+  color: #fff;
+}
+.container {
+  max-width: 520px;
+  margin: auto;
+  padding: 35px 20px;
+}
+header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+.logo {
+  width: 100px;
+  height: 100px;
+  border-radius: 22px;
+  margin-bottom: 12px;
+}
+h1 {
+  color: #d9b677;
+  font-size: 34px;
+  letter-spacing: 7px;
+  margin: 5px 0;
+}
+.subtitle {
+  color: #d9b677;
+  font-size: 11px;
+  letter-spacing: 5px;
+}
+.line {
+  height: 1px;
+  background: linear-gradient(
+    90deg, transparent, #d9b677, transparent
+  );
+  margin: 30px 0;
+}
+h2 {
+  font-size: 25px;
+  font-weight: normal;
+}
+.description {
+  color: #bcbcbc;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.menu {
+  display: grid;
+  gap: 14px;
+}
+.menu-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 22px 18px;
+  border: 1px solid #695536;
+  border-radius: 15px;
+  background: linear-gradient(
+    135deg, #25221e, #191a1c
+  );
+  color: #d9b677;
+  text-decoration: none;
+  text-align: left;
+  font-family: inherit;
+  transition: .2s;
+}
+.menu-card:hover {
+  border-color: #e8c98d;
+  transform: translateY(-2px);
+}
+.icon {
+  font-size: 28px;
+  width: 38px;
+  text-align: center;
+}
+.content {
+  flex: 1;
+}
+.content strong {
+  display: block;
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+.content small {
+  display: block;
+  color: #bcbcbc;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.arrow {
+  font-size: 25px;
+}
+.disabled {
+  opacity: .6;
+  cursor: default;
+}
+.disabled:hover {
+  transform: none;
+}
+.soon {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 10px;
+  border: 1px solid #695536;
+  padding: 4px 8px;
+  border-radius: 20px;
+}
+footer {
+  text-align: center;
+  color: #958675;
+  font-size: 12px;
+  margin-top: 40px;
+  line-height: 1.8;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <img class="logo"
+       src="icon-192.png"
+       alt="QUESADA">
+
+  <h1>QUESADA</h1>
+  <div class="subtitle">WEDDING MANAGER</div>
+
+  <div class="line"></div>
+
+  <h2>Zaplanuj swój wyjątkowy dzień</h2>
+
+  <p class="description">
+    Sprawdź dostępne terminy i zarezerwuj
+    datę swojego wyjątkowego wydarzenia.
+  </p>
+</header>
+
+<div class="menu">
+
+  <a class="menu-card" href="rezerwacja.html">
+    <span class="icon">💍</span>
+    <span class="content">
+      <strong>Zarezerwuj termin</strong>
+      <small>Wyślij zgłoszenie rezerwacji</small>
+    </span>
+    <span class="arrow">›</span>
+  </a>
+
+  <a class="menu-card" href="rezerwacja.html">
+    <span class="icon">📅</span>
+    <span class="content">
+      <strong>Sprawdź wolne terminy</strong>
+      <small>Kalendarz dostępności</small>
+    </span>
+    <span class="arrow">›</span>
+  </a>
+
+  <div class="menu-card disabled">
+    <span class="icon">👤</span>
+    <span class="content">
+      <strong>Panel klienta</strong>
+      <small>Twoje rezerwacje i płatności</small>
+      <span class="soon">WKRÓTCE</span>
+    </span>
+  </div>
+
+  <a class="menu-card" href="admin.html">
+    <span class="icon">🔐</span>
+    <span class="content">
+      <strong>Panel administratora</strong>
+      <small>Zarządzanie rezerwacjami</small>
+    </span>
+    <span class="arrow">›</span>
+  </a>
+
+</div>
+
+<footer>
+  © 2026 QUESADA Wedding Manager
+  <br>
+  Your Special Day • Our Passion
+</footer>
+
+</div>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker
+    .register("./sw.js")
+    .catch(console.error);
+}
+</script>
+
+</body>
+</html>
