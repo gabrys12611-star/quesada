@@ -1,1 +1,199 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quesada • Wedding Manager</title><link rel="stylesheet" href="style.css"></head><body><header><h1>QUESADA</h1><p>WEDDING MANAGER</p></header><main><p id="message" role="status"></p><section id="login"><h2>Panel administratora</h2><form id="loginForm"><label>E-mail<input name="email" type="email" required></label><label>Hasło<input name="password" type="password" required></label><button>Zaloguj</button></form></section><div id="app" hidden><nav><button id="add">+ Rezerwacja</button><button id="logout">Wyloguj</button></nav><section><h2>Podsumowanie miesiąca</h2><div id="stats" class="stats"></div></section><section><div class="toolbar"><button id="prev">‹</button><h2 id="month"></h2><button id="next">›</button></div><div class="calendar" id="calendar"></div><p class="legend">🟢 Wolny · 🟡 Wstępny · 🔴 Potwierdzony</p></section><section><h2>Rezerwacje</h2><input id="search" placeholder="Szukaj klienta, miejsca lub daty"><div id="list"></div></section></div></main><dialog id="editor"><form id="bookingForm"><h2>Rezerwacja</h2><input type="hidden" name="id"><label>Data<input type="date" name="event_date" required></label><label>Klient / para młoda<input name="client" required maxlength="200"></label><label>Telefon<input name="phone" type="tel"></label><label>E-mail<input name="email" type="email"></label><label>Miejsce<input name="venue"></label><div class="stats"><label>Od<input type="time" name="start_time"></label><label>Do<input type="time" name="end_time"></label></div><label>Status<select name="status"><option value="pending">Wstępna</option><option value="confirmed">Potwierdzona</option></select></label><label>Wynagrodzenie (PLN)<input name="price" type="number" min="0" step="0.01" required value="0"></label><label>Zaliczka (PLN)<input name="deposit" type="number" min="0" step="0.01" required value="0"></label><label>Notatki<textarea name="notes" rows="3"></textarea></label><div class="toolbar"><button type="button" id="close">Anuluj</button><button>Zapisz</button></div><p id="formMessage" role="status"></p></form></dialog><script type="module" src="app.js"></script></body></html>
+
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quesada • Wedding Manager</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.request-card {
+  background: #26272b;
+  border: 1px solid #49433a;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px 0;
+}
+.request-card h3 {
+  color: #d9b677;
+  margin-top: 0;
+}
+.request-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+.request-actions button {
+  flex: 1;
+}
+.accept-btn {
+  background: #285d40;
+  color: white;
+}
+.reject-btn {
+  background: #85373d;
+  color: white;
+}
+.request-count {
+  background: #d9b677;
+  color: #121314;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+}
+.request-status {
+  color: #d9b677;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>QUESADA</h1>
+  <p>WEDDING MANAGER</p>
+</header>
+
+<main>
+
+<p id="message" role="status"></p>
+
+<section id="login">
+  <h2>Panel administratora</h2>
+  <form id="loginForm">
+    <label>E-mail
+      <input name="email" type="email" required>
+    </label>
+    <label>Hasło
+      <input name="password" type="password" required>
+    </label>
+    <button>Zaloguj</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+
+<nav>
+  <button id="add">+ Rezerwacja</button>
+  <button id="logout">Wyloguj</button>
+</nav>
+
+<section>
+  <h2>Podsumowanie miesiąca</h2>
+  <div id="stats" class="stats"></div>
+</section>
+
+<section id="requestsSection">
+  <div class="toolbar">
+    <h2>Zapytania klientów</h2>
+    <span id="requestCount" class="request-count">0</span>
+  </div>
+
+  <p>Zapytania oczekujące na Twoją decyzję.</p>
+
+  <button id="refreshRequests" type="button">
+    Odśwież zapytania
+  </button>
+
+  <p id="requestMessage" role="status"></p>
+
+  <div id="requestsList">
+    <p>Zapytania nie zostały jeszcze wczytane.</p>
+  </div>
+</section>
+
+<section>
+  <div class="toolbar">
+    <button id="prev">‹</button>
+    <h2 id="month"></h2>
+    <button id="next">›</button>
+  </div>
+
+  <div class="calendar" id="calendar"></div>
+
+  <p class="legend">
+    🟢 Wolny · 🟡 Wstępny · 🔴 Potwierdzony
+  </p>
+</section>
+
+<section>
+  <h2>Rezerwacje</h2>
+  <input id="search"
+    placeholder="Szukaj klienta, miejsca lub daty">
+  <div id="list"></div>
+</section>
+
+</div>
+</main>
+
+<dialog id="editor">
+<form id="bookingForm">
+
+<h2>Rezerwacja</h2>
+
+<input type="hidden" name="id">
+
+<label>Data
+  <input type="date" name="event_date" required>
+</label>
+
+<label>Klient / para młoda
+  <input name="client" required maxlength="200">
+</label>
+
+<label>Telefon
+  <input name="phone" type="tel">
+</label>
+
+<label>E-mail
+  <input name="email" type="email">
+</label>
+
+<label>Miejsce
+  <input name="venue">
+</label>
+
+<div class="stats">
+  <label>Od
+    <input type="time" name="start_time">
+  </label>
+
+  <label>Do
+    <input type="time" name="end_time">
+  </label>
+</div>
+
+<label>Status
+  <select name="status">
+    <option value="pending">Wstępna</option>
+    <option value="confirmed">Potwierdzona</option>
+  </select>
+</label>
+
+<label>Wynagrodzenie (PLN)
+  <input name="price" type="number"
+    min="0" step="0.01" required value="0">
+</label>
+
+<label>Zaliczka (PLN)
+  <input name="deposit" type="number"
+    min="0" step="0.01" required value="0">
+</label>
+
+<label>Notatki
+  <textarea name="notes" rows="3"></textarea>
+</label>
+
+<div class="toolbar">
+  <button type="button" id="close">Anuluj</button>
+  <button type="submit">Zapisz</button>
+</div>
+
+<p id="formMessage" role="status"></p>
+
+</form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
