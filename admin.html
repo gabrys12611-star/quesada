@@ -2,39 +2,71 @@
 <!doctype html>
 <html lang="pl">
 <head>
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quesada • Wedding Manager</title>
+<meta name="theme-color" content="#111214">
+
+<title>QUESADA • Panel administratora</title>
+
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+
 <style>
+
 .request-card {
   background: #26272b;
   border: 1px solid #49433a;
   border-radius: 12px;
   padding: 16px;
   margin: 12px 0;
+  overflow-wrap: anywhere;
 }
+
 .request-card h3 {
   color: #d9b677;
   margin-top: 0;
 }
+
+.request-card textarea {
+  width: 100%;
+  margin: 12px 0;
+  padding: 12px;
+  background: #151618;
+  color: white;
+  border: 1px solid #695536;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.request-card button {
+  margin: 5px 3px;
+}
+
 .request-actions {
   display: flex;
   gap: 10px;
   margin-top: 15px;
+  flex-wrap: wrap;
 }
+
 .request-actions button {
   flex: 1;
 }
+
 .accept-btn {
   background: #285d40;
   color: white;
 }
+
 .reject-btn {
   background: #85373d;
   color: white;
 }
+
 .request-count {
   background: #d9b677;
   color: #121314;
@@ -42,161 +74,447 @@
   border-radius: 20px;
   font-size: 14px;
 }
+
 .request-status {
   color: #d9b677;
 }
+
+.admin-logo {
+  width: 85px;
+  height: 85px;
+  border-radius: 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 0 25px #d9b67722;
+}
+
+.admin-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.admin-link {
+  display: block;
+  padding: 14px 8px;
+  border: 1px solid #695536;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    #30271c,
+    #191a1c
+  );
+  color: #d9b677;
+  text-decoration: none;
+  text-align: center;
+  font-size: 14px;
+}
+
+.admin-link:hover {
+  border-color: #e8c98d;
+}
+
+.admin-label {
+  display: inline-block;
+  color: #d9b677;
+  border: 1px solid #695536;
+  padding: 6px 15px;
+  border-radius: 20px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-top: 10px;
+}
+
+#reviewsFilter {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #695536;
+  background: #191a1c;
+  color: white;
+  border-radius: 8px;
+}
+
+#reviewsAverage {
+  color: #d9b677;
+}
+
+#reviewsPending {
+  color: #d9b677;
+}
+
+#reviewsMessage {
+  color: #d9b677;
+}
+
+#adminReviewsList article {
+  border-color: #695536;
+}
+
+#adminReviewsList p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#refreshReviews {
+  width: 100%;
+  margin: 8px 0;
+}
+
+footer {
+  text-align: center;
+  color: #958675;
+  font-size: 12px;
+  padding: 30px 15px;
+  line-height: 1.8;
+}
+
+[hidden] {
+  display: none !important;
+}
+
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111214"></head>
+
+</head>
+
 <body>
 
 <header>
+
+  <img
+    class="admin-logo"
+    src="icon-192.png"
+    alt="QUESADA"
+  >
+
   <h1>QUESADA</h1>
+
   <p>WEDDING MANAGER</p>
+
+  <span class="admin-label">
+    PANEL ADMINISTRATORA
+  </span>
+
 </header>
 
 <main>
 
 <p id="message" role="status"></p>
 
+<!-- LOGOWANIE -->
+
 <section id="login">
-  <h2>Panel administratora</h2>
+
+  <h2>Zaloguj się</h2>
+
   <form id="loginForm">
+
     <label>E-mail
-      <input name="email" type="email" required>
+
+      <input
+        name="email"
+        type="email"
+        autocomplete="username"
+        required
+      >
+
     </label>
+
     <label>Hasło
-      <input name="password" type="password" required>
+
+      <input
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+      >
+
     </label>
-    <button>Zaloguj</button>
+
+    <button type="submit">
+      Zaloguj
+    </button>
+
   </form>
+
+  <p>
+
+    <a class="admin-link" href="index.html">
+      ← Strona główna
+    </a>
+
+  </p>
+
 </section>
+
+<!-- PANEL ADMINISTRATORA -->
 
 <div id="app" hidden>
 
-<p><a style="color:#d9b879" href="rezerwacja.html">Kalendarz dla klientów</a></p><nav>
-  <button id="add">+ Rezerwacja</button>
-  <button id="logout">Wyloguj</button>
-</nav>
+  <div class="admin-links">
 
-<section>
-  <h2>Podsumowanie miesiąca</h2>
-  <div id="stats" class="stats"></div>
-</section>
+    <a class="admin-link" href="index.html">
+      🏠 Strona główna
+    </a>
 
-<section id="requestsSection">
-  <div class="toolbar">
-    <h2>Zapytania klientów</h2>
-    <span id="requestCount" class="request-count">0</span>
+    <a class="admin-link" href="dostepnosc.html">
+      📅 Dostępność
+    </a>
+
+    <a class="admin-link" href="opinie.html">
+      ⭐ Opinie publiczne
+    </a>
+
+    <a class="admin-link" href="rezerwacja.html">
+      💍 Rezerwacja klienta
+    </a>
+
   </div>
 
-  <p>Zapytania oczekujące na Twoją decyzję.</p>
+  <nav>
 
-  <button id="refreshRequests" type="button">
-    Odśwież zapytania
-  </button>
+    <button id="add" type="button">
+      + Rezerwacja
+    </button>
 
-  <p id="requestMessage" role="status"></p>
+    <button id="logout" type="button">
+      Wyloguj
+    </button>
 
-  <div id="requestsList">
-    <p>Zapytania nie zostały jeszcze wczytane.</p>
-  </div>
-</section>
+  </nav>
 
-<section>
-  <div class="toolbar">
-    <button id="prev">‹</button>
-    <h2 id="month"></h2>
-    <button id="next">›</button>
-  </div>
+  <!-- PODSUMOWANIE -->
 
-  <div class="calendar" id="calendar"></div>
+  <section>
 
-  <p class="legend">
-    🟢 Wolny · 🟡 Wstępny · 🔴 Potwierdzony
-  </p>
-</section>
+    <h2>📊 Podsumowanie miesiąca</h2>
 
-<section>
-  <h2>Rezerwacje</h2>
-  <input id="search"
-    placeholder="Szukaj klienta, miejsca lub daty">
-  <div id="list"></div>
-</section>
+    <div id="stats" class="stats"></div>
+
+  </section>
+
+  <!-- KALENDARZ -->
+
+  <section>
+
+    <div class="toolbar">
+
+      <button id="prev" type="button">
+        ‹
+      </button>
+
+      <h2 id="month"></h2>
+
+      <button id="next" type="button">
+        ›
+      </button>
+
+    </div>
+
+    <div class="calendar" id="calendar"></div>
+
+    <p class="legend">
+      🟢 Wolny · 🟡 Wstępny · 🔴 Potwierdzony
+    </p>
+
+  </section>
+
+  <!-- REZERWACJE -->
+
+  <section>
+
+    <h2>📋 Rezerwacje</h2>
+
+    <input
+      id="search"
+      placeholder="Szukaj klienta, miejsca lub daty"
+    >
+
+    <div id="list"></div>
+
+  </section>
+
+  <!--
+    Sekcja zapytan klientow
+    jest automatycznie tworzona przez app.js.
+
+    Sekcja opinii klientow
+    jest automatycznie tworzona przez
+    nowy modul w app.js.
+  -->
 
 </div>
+
 </main>
 
+<!-- EDYTOR REZERWACJI -->
+
 <dialog id="editor">
+
 <form id="bookingForm">
 
-<h2>Rezerwacja</h2>
+  <h2>Rezerwacja</h2>
 
-<input type="hidden" name="id">
+  <input type="hidden" name="id">
 
-<label>Data
-  <input type="date" name="event_date" required>
-</label>
+  <label>Data
 
-<label>Klient / para młoda
-  <input name="client" required maxlength="200">
-</label>
+    <input
+      type="date"
+      name="event_date"
+      required
+    >
 
-<label>Telefon
-  <input name="phone" type="tel">
-</label>
-
-<label>E-mail
-  <input name="email" type="email">
-</label>
-
-<label>Miejsce
-  <input name="venue">
-</label>
-
-<div class="stats">
-  <label>Od
-    <input type="time" name="start_time">
   </label>
 
-  <label>Do
-    <input type="time" name="end_time">
+  <label>Klient / para młoda
+
+    <input
+      name="client"
+      required
+      maxlength="200"
+    >
+
   </label>
-</div>
 
-<label>Status
-  <select name="status">
-    <option value="pending">Wstępna</option>
-    <option value="confirmed">Potwierdzona</option>
-  </select>
-</label>
+  <label>Telefon
 
-<label>Wynagrodzenie (PLN)
-  <input name="price" type="number"
-    min="0" step="0.01" required value="0">
-</label>
+    <input
+      name="phone"
+      type="tel"
+    >
 
-<label>Zaliczka (PLN)
-  <input name="deposit" type="number"
-    min="0" step="0.01" required value="0">
-</label>
+  </label>
 
-<label>Notatki
-  <textarea name="notes" rows="3"></textarea>
-</label>
+  <label>E-mail
 
-<div class="toolbar">
-  <button type="button" id="close">Anuluj</button>
-  <button type="submit">Zapisz</button>
-</div>
+    <input
+      name="email"
+      type="email"
+    >
 
-<p id="formMessage" role="status"></p>
+  </label>
+
+  <label>Miejsce
+
+    <input name="venue">
+
+  </label>
+
+  <div class="stats">
+
+    <label>Od
+
+      <input
+        type="time"
+        name="start_time"
+      >
+
+    </label>
+
+    <label>Do
+
+      <input
+        type="time"
+        name="end_time"
+      >
+
+    </label>
+
+  </div>
+
+  <label>Status
+
+    <select name="status">
+
+      <option value="pending">
+        Wstępna
+      </option>
+
+      <option value="confirmed">
+        Potwierdzona
+      </option>
+
+    </select>
+
+  </label>
+
+  <label>Wynagrodzenie (PLN)
+
+    <input
+      name="price"
+      type="number"
+      min="0"
+      step="0.01"
+      required
+      value="0"
+    >
+
+  </label>
+
+  <label>Zaliczka (PLN)
+
+    <input
+      name="deposit"
+      type="number"
+      min="0"
+      step="0.01"
+      required
+      value="0"
+    >
+
+  </label>
+
+  <label>Notatki
+
+    <textarea
+      name="notes"
+      rows="3"
+    ></textarea>
+
+  </label>
+
+  <div class="toolbar">
+
+    <button type="button" id="close">
+      Anuluj
+    </button>
+
+    <button type="submit">
+      Zapisz
+    </button>
+
+  </div>
+
+  <p id="formMessage" role="status"></p>
 
 </form>
+
 </dialog>
 
+<footer>
 
-<script type="module" src="app.js?v=3"></script>
+  © 2026 QUESADA Wedding Manager
 
+  <br>
 
-<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error);</script></body>
+  Your Special Day • Our Passion
+
+</footer>
+
+<script type="module" src="app.js?v=4"></script>
+
+<script>
+
+if ("serviceWorker" in navigator) {
+
+  navigator.serviceWorker
+    .register("./sw.js")
+    .catch(console.error);
+
+}
+
+</script>
+
+</body>
 </html>
