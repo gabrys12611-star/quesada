@@ -138,3 +138,162 @@ if (!SUPABASE_KEY.startsWith('sb_publishable_')) {
         await session(data.session);
     }
 }
+// PANEL ZAPYTAN KLIENTOW
+
+const requestsSection = document.createElement('section');
+
+requestsSection.innerHTML = `
+<h2>Zapytania klientów
+<span id="requestCount"></span></h2>
+<button id="refreshRequests">Odśwież zapytania</button>
+<div id="requestsList"></div>
+`;
+
+$('app').prepend(requestsSection);
+
+async function loadRequests() {
+    if (!user || !db) return;
+
+    const list = $('requestsList');
+    list.replaceChildren();
+
+    const {data, error} = await db
+        .from('booking_requests')
+        .select('*')
+        .eq('status', 'pending')
+        .order('created_at', {ascending: false});
+
+    if (error) {
+        list.append(el('p', error.message));
+        return;
+    }
+
+    $('requestCount').textContent =
+        '(' + data.length + ')';
+
+    if (!data.length) {
+        list.append(el('p', 'Brak nowych zapytań.'));
+        return;
+    }
+
+    for (const r of data) {
+        const box = el('article', '', 'booking');
+
+        box.append(
+            el('strong', r.client),
+            el('p', 'Termin: ' + r.event_date),
+            el('p', 'Impreza: ' + (r.event_type || '—')),
+            el('p', 'Miejsce: ' + (r.venue || '—')),
+            el('p', 'Goście: ' + (r.guests || '—')),
+            el('p', 'Telefon: ' + (r.phone || '—')),
+            el('p', 'E-mail: ' + (r.email || '—')),
+            el('p', r.notes || '')
+        );
+
+        const price = document.createElement('input');
+        price.type = 'number';
+        price.min = '0';
+        price.step = '0.01';
+        price.placeholder = 'Wynagrodzenie PLN';
+
+        const deposit = document.createElement('input');
+        deposit.type = 'number';
+        deposit.min = '0';
+        deposit.step = '0.01';
+        deposit.value = '0';
+
+        const accept = button('Akceptuj', async () => {
+            if (
+                !price.value ||
+                !deposit.value ||
+                !price.checkValidity() ||
+                !deposit.checkValidity() ||
+                Number(deposit.value) > Number(price.value)
+            ) {
+                alert('Sprawdź wynagrodzenie i zaliczkę.');
+                return;
+            }
+
+            if (!confirm('Potwierdzić rezerwację?')) return;
+
+            accept.disabled = true;
+            reject.disabled = true;
+
+            try {
+                const {error} = await db.rpc(
+                    'accept_booking_request',
+                    {
+                        p_request_id: r.id,
+                        p_price: Number(price.value),
+                        p_deposit: Number(deposit.value)
+                    }
+                );
+
+                if (error) throw error;
+
+                alert('Rezerwacja zaakceptowana!');
+                await load();
+            } catch (error) {
+                alert(error.message);
+            } finally {
+                accept.disabled = false;
+                reject.disabled = false;
+            }
+        });
+
+        const reject = button('Odrzuć', async () => {
+            if (!confirm('Odrzucić zapytanie?')) return;
+
+            accept.disabled = true;
+            reject.disabled = true;
+
+            try {
+                const {data, error} = await db
+                    .from('booking_requests')
+                    .update({status: 'rejected'})
+                    .eq('id', r.id)
+                    .eq('status', 'pending')
+                    .select('id');
+
+                if (error) throw error;
+                if (!data.length) {
+                    throw Error('Zapytanie nie jest już dostępne.');
+                }
+
+                await loadRequests();
+            } catch (error) {
+                alert(error.message);
+            } finally {
+                accept.disabled = false;
+                reject.disabled = false;
+            }
+        });
+
+        accept.style.background = '#286443';
+        accept.style.color = 'white';
+        reject.style.background = '#963838';
+        reject.style.color = 'white';
+
+        box.append(
+            el('p', 'Wynagrodzenie (PLN)'),
+            price,
+            el('p', 'Zaliczka (PLN)'),
+            deposit,
+            accept,
+            reject
+        );
+
+        list.append(box);
+    }
+}
+
+$('refreshRequests').onclick = loadRequests;
+
+const originalLoad = load;
+
+load = async function () {
+    await originalLoad();
+    await loadRequests();
+};
+
+if (user) await loadRequests();
