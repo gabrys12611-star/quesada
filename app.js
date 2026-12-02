@@ -1,5 +1,5 @@
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=2';
 const $=id=>document.getElementById(id), msg=t=>$('message').textContent=t;
 const money=n=>Number(n).toLocaleString('pl-PL',{style:'currency',currency:'PLN'});
 let db,user,rows=[],view=new Date(); view.setDate(1);
@@ -14,4 +14,127 @@ function edit(r,key=today()){let f=$('bookingForm');f.reset();f.elements.id.valu
 $('bookingForm').onsubmit=async e=>{e.preventDefault();let f=e.currentTarget,b=f.querySelector('button[type=submit]')||f.querySelector('button:not([type])');b.disabled=true;try{let r=Object.fromEntries(new FormData(f)),id=r.id;delete r.id;r.price=Number(r.price);r.deposit=Number(r.deposit);if(r.deposit>r.price)throw Error('Zaliczka nie może przekraczać wynagrodzenia.');for(let k of ['start_time','end_time'])if(!r[k])r[k]=null;r.owner_id=user.id;let {error}=id?await db.from('bookings').update(r).eq('id',id):await db.from('bookings').insert(r);if(error)throw Error(error.code==='23505'?'Ten termin jest już zarezerwowany.':error.message);$('editor').close();await load()}catch(err){$('formMessage').textContent=err.message}finally{b.disabled=false}};
 $('close').onclick=()=>$('editor').close();$('add').onclick=()=>edit();$('search').oninput=renderList;$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};$('next').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
 async function session(s){user=s?.user;$('login').hidden=!!user;$('app').hidden=!user;rows=[];if(user)await load();else{$('list').replaceChildren();$('calendar').replaceChildren();$('stats').replaceChildren();if($('editor').open)$('editor').close()}}
-if(SUPABASE_KEY.startsWith('TWOJ'))msg('Uzupełnij config.js zgodnie z instrukcją wdrożenia.');else{db=createClient(SUPABASE_URL,SUPABASE_KEY);$('loginForm').onsubmit=async e=>{e.preventDefault();let {email,password}=Object.fromEntries(new FormData(e.currentTarget));let {data,error}=await db.auth.signInWithPassword({email,password});if(error)msg('Nie udało się zalogować. Sprawdź dane.');else{msg('');e.target.reset();await session(data.session)}};$('logout').onclick=async()=>{let {error}=await db.auth.signOut();if(error)msg(error.message);else await session(null)};db.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT')session(null)});let {data}=await db.auth.getSession();await session(data.session)}
+if (!SUPABASE_KEY.startsWith('sb_publishable_')) {
+    msg('Nieprawidłowy klucz API w config.js.');
+} else {
+    db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function showRecovery() {
+        $('login').hidden = false;
+        $('app').hidden = true;
+        $('loginForm').hidden = true;
+
+        if ($('recoveryForm')) return;
+
+        const form = document.createElement('form');
+        form.id = 'recoveryForm';
+
+        const input = document.createElement('input');
+        input.type = 'password';
+        input.placeholder = 'Wpisz nowe hasło';
+        input.autocomplete = 'new-password';
+        input.minLength = 12;
+        input.required = true;
+
+        const save = document.createElement('button');
+        save.type = 'submit';
+        save.textContent = 'Zapisz nowe hasło';
+
+        form.append(input, save);
+        $('login').append(form);
+
+        msg('Ustaw nowe hasło administratora.');
+
+        form.onsubmit = async e => {
+            e.preventDefault();
+            save.disabled = true;
+
+            try {
+                const {error} = await db.auth.updateUser({
+                    password: input.value
+                });
+
+                if (error) throw error;
+
+                const result = await db.auth.signOut();
+                if (result.error) throw result.error;
+
+                form.remove();
+                $('loginForm').hidden = false;
+                await session(null);
+                msg('Hasło zmienione. Zaloguj się ponownie.');
+            } catch (error) {
+                msg('Błąd: ' + error.message);
+            } finally {
+                save.disabled = false;
+            }
+        };
+    }
+
+    let recovering =
+        new URLSearchParams(location.hash.slice(1))
+            .get('type') === 'recovery';
+
+    db.auth.onAuthStateChange((event, s) => {
+        if (event === 'PASSWORD_RECOVERY') {
+            recovering = true;
+            setTimeout(showRecovery, 0);
+        }
+
+        if (event === 'SIGNED_OUT') {
+            setTimeout(() => session(null), 0);
+        }
+    });
+
+    $('loginForm').onsubmit = async e => {
+        e.preventDefault();
+
+        const {email, password} =
+            Object.fromEntries(new FormData(e.currentTarget));
+
+        msg('Trwa logowanie...');
+
+        try {
+            const {data, error} =
+                await db.auth.signInWithPassword({
+                    email: email.trim(),
+                    password
+                });
+
+            if (error) throw error;
+
+            msg('');
+            e.target.reset();
+            await session(data.session);
+
+        } catch (error) {
+            if (error.message === 'Invalid login credentials') {
+                msg('Nieprawidłowy e-mail lub hasło.');
+            } else if (error.message === 'Email not confirmed') {
+                msg('Adres e-mail nie został potwierdzony.');
+            } else {
+                msg('Błąd logowania: ' + error.message);
+            }
+        }
+    };
+
+    $('logout').onclick = async () => {
+        const {error} = await db.auth.signOut();
+
+        if (error) {
+            msg(error.message);
+        } else {
+            await session(null);
+        }
+    };
+
+    const {data, error} = await db.auth.getSession();
+
+    if (error) {
+        msg('Błąd sesji: ' + error.message);
+    } else if (recovering && data.session) {
+        showRecovery();
+    } else {
+        await session(data.session);
+    }
+}
