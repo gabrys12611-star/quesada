@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -9,6 +10,12 @@
 
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
+
+<script>
+window.addEventListener("beforeinstallprompt", function(event) {
+  event.preventDefault();
+});
+</script>
 
 <style>
 
@@ -288,7 +295,7 @@ footer {
 
   </a>
 
-  <!-- POBIERANIE APLIKACJI -->
+  <!-- INSTALACJA TYLKO W ZAKLADCE -->
 
   <a class="menu-card" href="install.html">
 
