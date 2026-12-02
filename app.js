@@ -345,3 +345,223 @@ window.OneSignalDeferred.push(async function (OneSignal) {
         pushButton.textContent = "Powiadomienia niedostępne";
     }
 });
+// QUESADA - SYSTEM OPINII KLIENTOW
+
+const reviewsSection = document.createElement('section');
+
+reviewsSection.innerHTML = `
+<h2>⭐ Opinie klientów</h2>
+
+<div class="stats">
+  <div class="metric">
+    <span>Średnia ocen</span>
+    <strong id="reviewsAverage">—</strong>
+  </div>
+
+  <div class="metric">
+    <span>Oczekujące</span>
+    <strong id="reviewsPending">0</strong>
+  </div>
+</div>
+
+<p>
+  <a href="opinie.html" style="color:#d9b677">
+    Zobacz publiczne opinie
+  </a>
+</p>
+
+<select id="reviewsFilter">
+  <option value="all">Wszystkie opinie</option>
+  <option value="pending">Oczekujące</option>
+  <option value="approved">Zatwierdzone</option>
+  <option value="rejected">Odrzucone</option>
+</select>
+
+<button id="refreshReviews" type="button">
+  Odśwież opinie
+</button>
+
+<p id="reviewsMessage" role="status"></p>
+
+<div id="adminReviewsList"></div>
+`;
+
+$('app').append(reviewsSection);
+
+async function loadAdminReviews() {
+
+  if (!user || !db) return;
+
+  const list = $('adminReviewsList');
+
+  list.replaceChildren();
+
+  $('reviewsMessage').textContent =
+    'Wczytywanie opinii...';
+
+  const {data, error} = await db
+    .from('reviews')
+    .select('*')
+    .order('created_at', {ascending: false});
+
+  if (error) {
+    $('reviewsMessage').textContent = error.message;
+    return;
+  }
+
+  $('reviewsMessage').textContent = '';
+
+  const approved = data.filter(
+    r => r.status === 'approved'
+  );
+
+  $('reviewsAverage').textContent =
+    approved.length
+    ? (approved.reduce(
+        (sum, r) => sum + r.rating, 0
+      ) / approved.length).toFixed(1) + '/5'
+    : '—';
+
+  $('reviewsPending').textContent =
+    data.filter(r => r.status === 'pending').length;
+
+  const filter = $('reviewsFilter').value;
+
+  const visible = data.filter(
+    r => filter === 'all' || r.status === filter
+  );
+
+  if (!visible.length) {
+    list.append(el('p', 'Brak opinii.'));
+    return;
+  }
+
+  for (const r of visible) {
+
+    const card = el('article', '', 'request-card');
+
+    const stars = el('p',
+      '★'.repeat(r.rating) +
+      '☆'.repeat(5-r.rating)
+    );
+
+    stars.style.color = '#d9b677';
+    stars.style.fontSize = '25px';
+
+    const statuses = {
+      pending: 'Oczekująca',
+      approved: 'Opublikowana',
+      rejected: 'Odrzucona'
+    };
+
+    card.append(
+      el('h3', r.name),
+      stars,
+      el('p', r.comment),
+      el('p',
+        new Date(r.created_at)
+          .toLocaleString('pl-PL')),
+      el('p', 'Status: ' + statuses[r.status])
+    );
+
+    const reply = document.createElement('textarea');
+
+    reply.placeholder = 'Odpowiedź administratora...';
+    reply.value = r.reply || '';
+    reply.rows = 3;
+    reply.maxLength = 2000;
+
+    async function updateReview(values) {
+
+      const {data, error} = await db
+        .from('reviews')
+        .update(values)
+        .eq('id', r.id)
+        .select('id');
+
+      if (error || !data?.length) {
+        alert(error?.message || 'Brak uprawnień.');
+        return;
+      }
+
+      await loadAdminReviews();
+    }
+
+    const approve = button(
+      '✓ Zatwierdź',
+      async () => {
+        await updateReview({status: 'approved'});
+      },
+      'accept-btn'
+    );
+
+    const reject = button(
+      'Odrzuć',
+      async () => {
+        await updateReview({status: 'rejected'});
+      },
+      'reject-btn'
+    );
+
+    const saveReply = button(
+      'Zapisz odpowiedź',
+      async () => {
+        await updateReview({
+          reply: reply.value.trim() || null
+        });
+      }
+    );
+
+    const remove = button(
+      'Usuń opinię',
+      async () => {
+
+        if (!confirm('Trwale usunąć opinię?')) return;
+
+        const {data, error} = await db
+          .from('reviews')
+          .delete()
+          .eq('id', r.id)
+          .select('id');
+
+        if (error || !data?.length) {
+          alert(error?.message || 'Brak uprawnień.');
+          return;
+        }
+
+        await loadAdminReviews();
+      },
+      'reject-btn'
+    );
+
+    card.append(
+      reply,
+      saveReply,
+      approve,
+      reject,
+      remove
+    );
+
+    list.append(card);
+  }
+}
+
+$('refreshReviews').onclick = loadAdminReviews;
+$('reviewsFilter').onchange = loadAdminReviews;
+
+const loadBeforeReviews = load;
+
+load = async function () {
+  await loadBeforeReviews();
+  await loadAdminReviews();
+};
+
+db?.auth.onAuthStateChange((event) => {
+  if (event === 'SIGNED_OUT') {
+    $('adminReviewsList').replaceChildren();
+    $('reviewsPending').textContent = '0';
+    $('reviewsAverage').textContent = '—';
+  }
+});
+
+if (user) await loadAdminReviews();
