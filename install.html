@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111214">
+<title>QUESADA - Zainstaluj aplikację</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Georgia, serif;
+  background: radial-gradient(ellipse at top,#30271c,#111214 65%);
+  color: white;
+  text-align: center;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+  padding: 45px 22px;
+}
+.logo {
+  width: 120px;
+  height: 120px;
+  border-radius: 25px;
+  box-shadow: 0 0 35px #d9b67730;
+}
+h1 {
+  color: #d9b677;
+  letter-spacing: 6px;
+  font-size: 32px;
+}
+.subtitle {
+  color: #d9b677;
+  font-size: 12px;
+  letter-spacing: 4px;
+}
+.line {
+  height: 1px;
+  background: linear-gradient(90deg,transparent,#d9b677,transparent);
+  margin: 30px 0;
+}
+.card {
+  padding: 25px 20px;
+  border: 1px solid #695536;
+  border-radius: 20px;
+  background: #22201d;
+}
+h2 {
+  color: #d9b677;
+  font-weight: normal;
+}
+p {
+  color: #cccccc;
+  line-height: 1.7;
+}
+button {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 20px 10px;
+  background: linear-gradient(135deg,#e8c98d,#b99455);
+  color: #111214;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.back {
+  display: block;
+  color: #d9b677;
+  text-decoration: none;
+  border: 1px solid #695536;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 20px;
+}
+.features {
+  text-align: left;
+  color: #dddddd;
+  line-height: 2.2;
+  margin: 25px 0;
+}
+#instructions {
+  background: #191a1c;
+  border: 1px solid #695536;
+  border-radius: 12px;
+  padding: 15px;
+  margin-top: 20px;
+}
+footer {
+  color: #958675;
+  font-size: 12px;
+  margin-top: 35px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<img class="logo" src="icon-192.png" alt="QUESADA">
+
+<h1>QUESADA</h1>
+<div class="subtitle">WEDDING MANAGER</div>
+
+<div class="line"></div>
+
+<div class="card">
+
+<h2>📲 Pobierz aplikację</h2>
+
+<p>Zaplanuj swój wyjątkowy dzień z QUESADA.</p>
+
+<div class="features">
+  ✓ Sprawdzanie wolnych terminów<br>
+  ✓ Rezerwacja wydarzeń<br>
+  ✓ Dostęp do danych kontaktowych<br>
+  ✓ Bezpłatna instalacja<br>
+  ✓ Szybki dostęp z ekranu telefonu
+</div>
+
+<button id="installButton">
+  ⬇ ZAINSTALUJ APLIKACJĘ
+</button>
+
+<div id="instructions" hidden></div>
+
+<p id="status" role="status">
+  Bezpłatna aplikacja mobilna
+</p>
+
+</div>
+
+<a class="back" href="index.html">
+  Przejdź do aplikacji →
+</a>
+
+<footer>
+  <div class="line"></div>
+  © 2026 QUESADA Wedding Manager
+  <br>
+  Your Special Day • Our Passion
+</footer>
+
+</div>
+
+<script>
+
+let deferredPrompt = null;
+
+const installButton =
+  document.getElementById("installButton");
+
+const instructions =
+  document.getElementById("instructions");
+
+const status =
+  document.getElementById("status");
+
+window.addEventListener(
+  "beforeinstallprompt",
+  (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+  }
+);
+
+function installed() {
+  installButton.textContent =
+    "✓ APLIKACJA ZAINSTALOWANA";
+  installButton.disabled = true;
+  instructions.hidden = true;
+  status.textContent =
+    "Możesz otworzyć aplikację z ekranu telefonu.";
+}
+
+installButton.addEventListener(
+  "click",
+  async () => {
+
+    if (deferredPrompt) {
+
+      const prompt = deferredPrompt;
+      deferredPrompt = null;
+
+      try {
+        await prompt.prompt();
+        const result = await prompt.userChoice;
+
+        if (result.outcome === "accepted") {
+          status.textContent =
+            "Zaakceptowano instalację.";
+        }
+      } catch {
+        instructions.hidden = false;
+        instructions.textContent =
+          "Użyj menu przeglądarki, aby zainstalować aplikację.";
+      }
+
+    } else {
+
+      instructions.hidden = false;
+
+      const ios =
+        /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (ios) {
+        instructions.innerHTML =
+          "Otwórz stronę w Safari.<br><br>" +
+          "1. Kliknij Udostępnij.<br>" +
+          "2. Wybierz Do ekranu początkowego.<br>" +
+          "3. Kliknij Dodaj.";
+      } else {
+        instructions.innerHTML =
+          "Otwórz stronę w Google Chrome.<br><br>" +
+          "1. Kliknij trzy kropki ⋮.<br>" +
+          "2. Wybierz Zainstaluj aplikację " +
+          "lub Dodaj do ekranu głównego.<br>" +
+          "3. Potwierdź instalację.";
+      }
+    }
+  }
+);
+
+window.addEventListener("appinstalled", installed);
+
+if (
+  window.matchMedia("(display-mode: standalone)").matches ||
+  navigator.standalone === true
+) {
+  installed();
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js")
+    .catch(console.error);
+}
+
+</script>
+
+</body>
+</html>
