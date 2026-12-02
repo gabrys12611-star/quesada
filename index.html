@@ -45,7 +45,7 @@
   color: #d9b677;
 }
 </style>
-</head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111214"></head>
 <body>
 
 <header>
@@ -72,7 +72,7 @@
 
 <div id="app" hidden>
 
-<nav>
+<p><a style="color:#d9b879" href="rezerwacja.html">Kalendarz dla klientów</a></p><nav>
   <button id="add">+ Rezerwacja</button>
   <button id="logout">Wyloguj</button>
 </nav>
@@ -195,5 +195,5 @@
 
 <script type="module" src="app.js"></script>
 
-</body>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error);</script></body>
 </html>
