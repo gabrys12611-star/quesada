@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111214">
+<title>QUESADA • Opinie klientów</title>
+<link rel="icon" href="icon-192.png">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top,
+    #30271c, #111214 65%);
+  color: white;
+  font-family: Georgia, serif;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 550px;
+  margin: auto;
+  padding: 25px 20px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.logo {
+  width: 90px;
+  border-radius: 20px;
+}
+
+h1 {
+  color: #d9b677;
+  letter-spacing: 6px;
+}
+
+h2 {
+  color: #d9b677;
+  font-weight: normal;
+}
+
+.subtitle {
+  color: #d9b677;
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+.card {
+  background: #222224;
+  border: 1px solid #695536;
+  border-radius: 15px;
+  padding: 20px;
+  margin: 15px 0;
+}
+
+.summary {
+  text-align: center;
+}
+
+.average {
+  font-size: 48px;
+  color: #d9b677;
+}
+
+.stars {
+  color: #d9b677;
+  font-size: 24px;
+  letter-spacing: 3px;
+}
+
+.rating {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 15px 0;
+}
+
+.rating button {
+  background: transparent;
+  border: none;
+  color: #555;
+  font-size: 38px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.rating button.active {
+  color: #d9b677;
+}
+
+input, textarea {
+  width: 100%;
+  background: #151618;
+  border: 1px solid #695536;
+  border-radius: 10px;
+  color: white;
+  padding: 14px;
+  font: inherit;
+  margin: 8px 0;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.submit, .back {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg,
+    #d9b677, #a48148);
+  color: #111214;
+  border: none;
+  border-radius: 10px;
+  font: bold 15px Georgia;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+.date {
+  color: #999;
+  font-size: 12px;
+}
+
+.comment {
+  color: #ddd;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reply {
+  background: #191919;
+  border-left: 3px solid #d9b677;
+  padding: 12px;
+  margin-top: 15px;
+}
+
+#message {
+  color: #d9b677;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  color: #958675;
+  font-size: 12px;
+  margin: 30px 0;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <img class="logo" src="icon-192.png" alt="QUESADA">
+  <h1>QUESADA</h1>
+  <div class="subtitle">WEDDING MANAGER</div>
+  <h2>Opinie klientów</h2>
+  <p>Wasze wspomnienia. Nasza pasja.</p>
+</header>
+
+<a class="back" href="index.html">
+  ← Strona główna
+</a>
+
+<div class="card summary">
+  <div class="average" id="average">—</div>
+  <div class="stars" id="averageStars">☆☆☆☆☆</div>
+  <p id="count">Wczytywanie opinii...</p>
+</div>
+
+<section class="card">
+  <h2>Dodaj swoją opinię</h2>
+
+  <form id="reviewForm">
+
+    <label>Imię lub imiona pary młodej
+      <input name="name"
+        placeholder="Np. Anna i Michał"
+        maxlength="80" required>
+    </label>
+
+    <p>Oceń nasze usługi</p>
+
+    <div class="rating" id="rating">
+      <button type="button" data-value="1"
+        aria-label="1 gwiazdka">★</button>
+      <button type="button" data-value="2"
+        aria-label="2 gwiazdki">★</button>
+      <button type="button" data-value="3"
+        aria-label="3 gwiazdki">★</button>
+      <button type="button" data-value="4"
+        aria-label="4 gwiazdki">★</button>
+      <button type="button" data-value="5"
+        aria-label="5 gwiazdek">★</button>
+    </div>
+
+    <label>Twój komentarz
+      <textarea name="comment"
+        placeholder="Podziel się swoimi wrażeniami..."
+        maxlength="2000" required></textarea>
+    </label>
+
+    <p style="font-size:12px;color:#aaa">
+      Imię i komentarz zostaną opublikowane
+      po zatwierdzeniu przez administratora.
+      Nie podawaj prywatnych danych.
+    </p>
+
+    <button class="submit" type="submit">
+      Wyślij opinię
+    </button>
+
+    <p id="message" role="status"></p>
+
+  </form>
+</section>
+
+<h2>Co mówią nasi klienci?</h2>
+
+<div id="reviews"></div>
+
+<footer>
+  © 2026 QUESADA Wedding Manager
+  <br>
+  Your Special Day • Our Passion
+</footer>
+
+</div>
+
+<script type="module">
+
+import {createClient} from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+import {SUPABASE_URL, SUPABASE_KEY}
+from './config.js?v=2';
+
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+
+let rating = 5;
+
+function updateStars() {
+  document.querySelectorAll('#rating button')
+    .forEach(b => {
+      b.classList.toggle(
+        'active',
+        Number(b.dataset.value) <= rating
+      );
+      b.setAttribute('aria-pressed',
+        String(Number(b.dataset.value) === rating));
+    });
+}
+
+document.querySelectorAll('#rating button')
+  .forEach(b => {
+    b.onclick = () => {
+      rating = Number(b.dataset.value);
+      updateStars();
+    };
+  });
+
+updateStars();
+
+function element(tag, text, cls) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+async function loadReviews() {
+
+  const list = $('reviews');
+  list.replaceChildren();
+
+  const {data, error} = await db
+    .from('reviews')
+    .select('*')
+    .eq('status', 'approved')
+    .order('created_at', {ascending: false});
+
+  if (error) {
+    $('count').textContent = 'Nie udało się wczytać opinii.';
+    list.append(element('p', error.message));
+    return;
+  }
+
+  $('count').textContent =
+    'Liczba opinii: ' + data.length;
+
+  if (!data.length) {
+    $('average').textContent = '—';
+    $('averageStars').textContent = '☆☆☆☆☆';
+    list.append(element('p',
+      'Bądź pierwszą osobą, która doda opinię!'));
+    return;
+  }
+
+  const average = data.reduce(
+    (sum, r) => sum + r.rating, 0
+  ) / data.length;
+
+  $('average').textContent = average.toFixed(1);
+
+  $('averageStars').textContent =
+    '★'.repeat(Math.round(average)) +
+    '☆'.repeat(5 - Math.round(average));
+
+  for (const r of data) {
+
+    const card = element('article', '', 'card');
+
+    card.append(
+      element('strong', r.name),
+      element('p',
+        '★'.repeat(r.rating) +
+        '☆'.repeat(5-r.rating), 'stars'),
+      element('p',
+        new Date(r.created_at)
+          .toLocaleDateString('pl-PL'), 'date'),
+      element('p', r.comment, 'comment')
+    );
+
+    if (r.reply) {
+      const reply = element('div', '', 'reply');
+
+      reply.append(
+        element('strong', 'Odpowiedź QUESADA'),
+        element('p', r.reply, 'comment')
+      );
+
+      card.append(reply);
+    }
+
+    list.append(card);
+  }
+}
+
+$('reviewForm').onsubmit = async e => {
+
+  e.preventDefault();
+
+  const form = e.currentTarget;
+  const btn = form.querySelector('[type=submit]');
+  const fields = new FormData(form);
+
+  const name = fields.get('name').trim();
+  const comment = fields.get('comment').trim();
+
+  if (!name || !comment) {
+    $('message').textContent = 'Uzupełnij wszystkie pola.';
+    return;
+  }
+
+  btn.disabled = true;
+
+  $('message').textContent = 'Wysyłanie opinii...';
+
+  try {
+    const {error} = await db
+      .from('reviews')
+      .insert({name, rating, comment});
+
+    if (error) throw error;
+
+    $('message').textContent =
+      'Dziękujemy! Twoja opinia oczekuje na zatwierdzenie.';
+
+    form.reset();
+    rating = 5;
+    updateStars();
+
+  } catch (error) {
+    $('message').textContent =
+      'Nie udało się wysłać opinii: ' + error.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+await loadReviews();
+
+</script>
+</body>
+</html>
