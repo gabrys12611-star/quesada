@@ -98,7 +98,7 @@ footer {
         margin: 20px 14px;
     }
 }
-</style>
+#publicGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}#publicGrid button{margin:0;padding:10px 0;color:white;background:#294438}#publicGrid .pending{background:#725922}#publicGrid .confirmed{background:#773b3b}#publicPrev,#publicNext{width:auto;margin:0}#publicGrid button:disabled{opacity:.65}</style>
 </head>
 
 <body>
@@ -118,7 +118,7 @@ Wypełnij formularz, a skontaktujemy się
 z Tobą w sprawie dostępności terminu.
 </p>
 
-<form id="requestForm">
+<section><div style="display:flex;align-items:center;gap:12px;justify-content:space-between"><button type="button" id="publicPrev">‹</button><h2 id="publicMonth"></h2><button type="button" id="publicNext">›</button></div><div id="publicGrid"></div><p>🟢 Wolny · 🟡 Wstępny · 🔴 Zajęty</p><p id="availabilityMessage" role="status"></p></section><form id="requestForm">
 
 <label>Data wydarzenia *</label>
 <input type="date" name="event_date" id="eventDate" required>
@@ -263,5 +263,6 @@ form.addEventListener('submit', async (e) => {
 
 </script>
 
+<script type="module" src="calendar.js"></script>
 </body>
 </html>
