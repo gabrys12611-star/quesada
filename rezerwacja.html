@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quesada – Rezerwacja terminu</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: #121314;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+header {
+    text-align: center;
+    padding: 40px 15px;
+    border-bottom: 1px solid #665536;
+}
+h1 {
+    color: #d9b677;
+    letter-spacing: 8px;
+    font-family: Georgia, serif;
+    font-size: 38px;
+    margin: 0;
+}
+header p {
+    color: #d9b677;
+    letter-spacing: 4px;
+    font-size: 12px;
+}
+.container {
+    max-width: 600px;
+    margin: 25px auto;
+    padding: 24px;
+    background: #1d1e21;
+    border: 1px solid #383838;
+    border-radius: 20px;
+}
+h2 {
+    color: #d9b677;
+    text-align: center;
+}
+.description {
+    color: #bbbbbb;
+    text-align: center;
+    line-height: 1.6;
+}
+label {
+    display: block;
+    margin-top: 18px;
+    margin-bottom: 8px;
+}
+input, select, textarea {
+    width: 100%;
+    padding: 14px;
+    background: #121314;
+    color: white;
+    border: 1px solid #555;
+    border-radius: 9px;
+    font-size: 16px;
+    color-scheme: dark;
+}
+input:focus, textarea:focus, select:focus {
+    outline: 2px solid #d9b677;
+}
+button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 17px;
+    background: #d9b677;
+    color: #121314;
+    border: none;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+button:disabled {
+    opacity: 0.5;
+}
+#message {
+    margin-top: 20px;
+    text-align: center;
+    line-height: 1.5;
+}
+footer {
+    text-align: center;
+    color: #999;
+    padding: 25px;
+    font-size: 13px;
+}
+@media(max-width: 650px) {
+    .container {
+        margin: 20px 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>QUESADA</h1>
+    <p>WEDDING MANAGER</p>
+</header>
+
+<div class="container">
+
+<h2>Zarezerwuj swój termin</h2>
+
+<p class="description">
+Zaplanuj z nami wyjątkowe wydarzenie.
+Wypełnij formularz, a skontaktujemy się
+z Tobą w sprawie dostępności terminu.
+</p>
+
+<form id="requestForm">
+
+<label>Data wydarzenia *</label>
+<input type="date" name="event_date" id="eventDate" required>
+
+<label>Imię i nazwisko *</label>
+<input type="text" name="client" maxlength="120" required>
+
+<label>Adres e-mail *</label>
+<input type="email" name="email" maxlength="200" required>
+
+<label>Numer telefonu *</label>
+<input type="tel" name="phone" maxlength="30" required>
+
+<label>Rodzaj wydarzenia *</label>
+<select name="event_type" required>
+    <option value="">Wybierz wydarzenie</option>
+    <option>Wesele</option>
+    <option>Urodziny</option>
+    <option>Studniówka</option>
+    <option>Impreza firmowa</option>
+    <option>Jubileusz</option>
+    <option>Inne</option>
+</select>
+
+<label>Miejsce wydarzenia</label>
+<input type="text" name="venue" maxlength="200">
+
+<label>Przewidywana liczba gości</label>
+<input type="number" name="guests" min="1" max="10000">
+
+<label>Dodatkowe informacje</label>
+<textarea name="notes" rows="5" maxlength="2000"
+placeholder="Opisz swoje wydarzenie..."></textarea>
+
+<p class="description">
+Dane kontaktowe zostaną wykorzystane
+do obsługi Twojego zapytania.
+Wysłanie formularza nie oznacza
+potwierdzenia rezerwacji.
+</p>
+
+<button id="sendButton" type="submit">
+Wyślij zapytanie o rezerwację
+</button>
+
+</form>
+
+<div id="message" role="status"></div>
+
+</div>
+
+<footer>
+QUESADA © 2026
+<br>
+Wedding Manager
+</footer>
+
+<script type="module">
+
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+import {
+    SUPABASE_URL,
+    SUPABASE_KEY
+} from './config.js';
+
+const db = createClient(
+    SUPABASE_URL.trim(),
+    SUPABASE_KEY.trim(),
+    {
+        auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+        }
+    }
+);
+
+const form = document.getElementById('requestForm');
+const message = document.getElementById('message');
+const button = document.getElementById('sendButton');
+
+const now = new Date();
+const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+].join('-');
+
+document.getElementById('eventDate').min = today;
+
+form.addEventListener('submit', async (e) => {
+
+    e.preventDefault();
+
+    button.disabled = true;
+    button.textContent = 'Wysyłanie...';
+    message.textContent = '';
+
+    try {
+
+        const request = Object.fromEntries(
+            new FormData(form)
+        );
+
+        request.guests = request.guests
+            ? Number(request.guests)
+            : null;
+
+        const { error } = await db
+            .from('booking_requests')
+            .insert(request);
+
+        if (error) throw error;
+
+        message.style.color = '#65d694';
+
+        message.textContent =
+        'Dziękujemy! Twoje zapytanie zostało wysłane. Oczekuj na kontakt i potwierdzenie terminu.';
+
+        form.reset();
+
+    } catch (error) {
+
+        message.style.color = '#ff7777';
+
+        message.textContent =
+        'Nie udało się wysłać zgłoszenia. Spróbuj ponownie.';
+
+        console.error(error);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent =
+        'Wyślij zapytanie o rezerwację';
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
